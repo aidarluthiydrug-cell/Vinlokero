@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>Демо-блокировка</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#080808;color:#f4f4f4;font-family:Arial, sans-serif}
+body{min-height:100svh;display:grid;place-items:center;padding:18px}
+.panel{width:min(100%,520px);min-height: min(760px, calc(100svh - 36px));border:2px solid #b00020;box-shadow:0 0 28px #8d001c55;background:linear-gradient(180deg,#101010,#050505);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;text-align:center}
+.warning{color:#ff3048;font-weight:800;letter-spacing:5px;font-size:clamp(16px,4vw,22px);margin-bottom:24px}
+h1{font-size:clamp(25px,7vw,38px);line-height:1.15;margin:0 0 18px;color:#fff}
+.sub{color:#bdbdbd;line-height:1.5;font-size:14px;max-width:360px}
+.timer{font:700 clamp(48px,14vw,68px)/1.2 monospace;color:#ff3048;margin:28px 0}
+label{font-size:14px;margin:8px 0 12px;color:#eee}
+input{width:min(100%,270px);padding:15px;border:1px solid #a0001b;background:#171717;color:white;text-align:center;font-size:22px;letter-spacing:8px;border-radius:4px;outline:none}
+button{margin-top:15px;padding:14px 24px;border:0;border-radius:4px;background:#a0001b;color:white;font-weight:800;font-size:14px}
+button:active{background:#d00028}
+#status{min-height:22px;color:#aaa;font-size:13px;margin-top:14px}
+.exit{margin-top:30px;color:#ff7180;font-size:13px}
+.note{margin-top:20px;color:#777;font-size:11px;line-height:1.45}
+</style>
+</head>
+<body>
+<main class="panel">
+  <div class="warning">ВНИМАНИЕ</div>
+  <h1>ВАШ КОМПЬЮТЕР<br>ЗАБЛОКИРОВАН</h1>
+  <p class="sub">Это демонстрационный экран. Ваш телефон, файлы и настройки не затронуты.</p>
+  <div class="timer" id="timer">05:00</div>
+  <label for="pin">Введите демонстрационный PIN-код</label>
+  <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+  <button id="check">ПРОВЕРИТЬ PIN</button>
+  <div id="status">Демо-PIN: 1234</div>
+  <button id="exit" type="button">ВЫЙТИ ИЗ ДЕМО</button>
+  <div class="exit">Демонстрация — не настоящая блокировка</div>
+  <div class="note">Страница не перехватывает кнопки телефона, не скрывает браузер и не запускается автоматически.</div>
+</main>
+<script>
+let seconds=300, ended=false;
+const timer=document.getElementById('timer');
+const status=document.getElementById('status');
+const pin=document.getElementById('pin');
+function render(){
+  const m=String(Math.floor(seconds/60)).padStart(2,'0');
+  const s=String(seconds%60).padStart(2,'0');
+  timer.textContent=m+':'+s;
+}
+const interval=setInterval(()=>{
+  if(ended)return;
+  if(seconds>0){seconds--;render();}
+  else {clearInterval(interval);status.textContent='Время демонстрации закончилось.';}
+},1000);
+function exitDemo(){
+  ended=true;clearInterval(interval);
+  document.body.innerHTML='<main style="min-height:100svh;display:grid;place-items:center;background:#080808;color:white;text-align:center;font:20px Arial;padding:24px"><div><h2 style="color:#ff3048">ДЕМО ЗАВЕРШЕНО</h2><p>Вы можете закрыть эту вкладку.</p><button onclick="location.reload()" style="padding:14px 22px;background:#a0001b;color:white;border:0">Запустить снова</button></div></main>';
+}
+document.getElementById('check').addEventListener('click',()=>{
+  if(pin.value==='1234'){status.textContent='PIN принят. Демонстрация завершена.';exitDemo();}
+  else{status.textContent='Неверный PIN-код. Попробуйте ещё раз.';pin.value='';}
+});
+document.getElementById('exit').addEventListener('click',exitDemo);
+pin.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('check').click();});
+render();
+</script>
+</body>
+</html>
